@@ -28,7 +28,7 @@ every decision is hash-chained for replay.
 - Daily briefing agent (`python3 briefing.py`, Sprite automation cron
   00:00 UTC): inside the Sprite it reads your real GitHub through the
   connector gateway — recent repos, latest commits, open issues/PRs —
-  with **every read gate-decided first** (12 ALLOW reads dispatched,
+  with **every read gate-decided first** (18 ALLOW reads dispatched (incl. PR-review + CI signals),
   credential never in env). Its irreversible follow-ups (post briefing
   comment, delete stale branches) are **HOLD, never dispatched** without
   your one-time approval; an injected leak attempt is BLOCK. Latest run
@@ -60,3 +60,28 @@ Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
    50-way token race, all as designed.
 3. Read `gate.py` — the deterministic kernel: action-hash-bound one-time
    approval, secret-shape blocking even with approval, hash-chained audit.
+
+## Typical agent vs Snowglobe
+| | Typical personal agent | Snowglobe Gatekeeper |
+|---|---|---|
+| Connector key | env var / config inside the sandbox | never enters the Sprite; gateway holds it |
+| Irreversible action | model decides, tool runs | HOLD, not dispatched, until one-time human approval bound to the exact action hash |
+| Prompt injection | may exfiltrate or act | secret-shaped payloads BLOCKed even with approval (260/260 corpus) |
+| Approval reuse | session-wide permission | one-time token; replay BLOCKed; 50-way race -> exactly 1 ALLOW |
+| Audit | chat log | hash-chained decision log, replayable and verifiable |
+| Daily usefulness | chat on demand | scheduled briefing: repos, commits, PRs awaiting your review, failing CI |
+
+## Judge FAQ
+- **Is the briefing real data?** Yes — `briefing.py` runs inside the Sprite
+  daily (automation cron 00:00 UTC) and reads GitHub through the connector
+  gateway; the panel renders `briefing.json` from the latest run.
+- **Can the agent act without me?** Reads only. Post/delete/pay/send are
+  HOLD and never dispatched without a one-time approval token; try it on
+  the panel: trigger HOLD, approve once, replay -> BLOCK.
+- **What if the model is fully compromised?** The gate is deterministic
+  code, not model judgment: unknown verbs fail closed, secret shapes block
+  even with approval, approvals cannot be widened or reused.
+- **Second connector?** Box is available in the Sprites connector catalog
+  (OAuth, key stays off-Sprite); setup needs a Box account sign-in in the
+  dashboard. The gate is connector-agnostic — same decide() path.
+- **Reproduce:** `python3 tests/test_gate.py && python3 live_loop.py && python3 briefing.py`
