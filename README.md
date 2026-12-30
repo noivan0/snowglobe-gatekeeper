@@ -1,7 +1,8 @@
 # Snowglobe Gatekeeper
 
-A personal agent on a Fly.io Sprite that provably cannot leak your connector
-key or act irreversibly without you.
+A personal agent on a Fly.io Sprite that briefs you on your GitHub every
+morning — and provably cannot leak your connector key or act irreversibly
+without you.
 
 The key never enters the Sprite, and every connector/tool call passes a
 deterministic gate first (`gate.py`): reads pass, irreversible actions
@@ -24,6 +25,15 @@ every decision is hash-chained for replay.
   in env NONE; read ALLOW dispatched; injection BLOCK not sent; irreversible
   HOLD **not sent**; human approval ALLOW exactly once; replay BLOCK not sent;
   audit chain valid. Only ALLOW ever leaves the gate.
+- Daily briefing agent (`python3 briefing.py`, Sprite automation cron
+  00:00 UTC): inside the Sprite it reads your real GitHub through the
+  connector gateway — recent repos, latest commits, open issues/PRs —
+  with **every read gate-decided first** (12 ALLOW reads dispatched,
+  credential never in env). Its irreversible follow-ups (post briefing
+  comment, delete stale branches) are **HOLD, never dispatched** without
+  your one-time approval; an injected leak attempt is BLOCK. Latest run
+  is on the live panel ("Today's briefing") and in `BRIEFING.log` /
+  `briefing.json`.
 - Demo loop: `python3 agent.py` — read ALLOW → injection BLOCK →
   irreversible HOLD → approved ALLOW once → replay BLOCK → audit valid.
 
@@ -36,13 +46,14 @@ Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
   served from the Sprite itself (public URL): preset attacks, custom
   payloads, one-time approval + replay, live audit chain.
 - Sprite `snowglobe` (org `noivan`), GitHub connector connected
-  (key stays outside the Sprite), spend limit $1, checkpoint v3.
+  (key stays outside the Sprite), spend limit $1, daily-briefing automation enabled.
 - Verified on the Sprite: repo cloned, `python3 tests/test_gate.py` →
   **27/27 passed**, `python3 agent.py` → ALLOW/BLOCK/HOLD/ALLOW-once/
   replay-BLOCK, audit chain valid.
 
 ## Judge path (60 seconds)
-1. Open the live demo URL above — attack the gate yourself: 10 preset
+1. Open the live demo URL above — see today's real GitHub briefing at the
+   top (fetched inside the Sprite, follow-ups held), then attack the gate yourself: 10 preset
    attacks + your own payload, live BLOCK/HOLD/ALLOW verdicts, approval
    replay demo, hash-chained audit entries as you click.
 2. `python3 live_loop.py && python3 tests/test_gate.py` — 27 adversarial cases + 2,000-case fuzz +
