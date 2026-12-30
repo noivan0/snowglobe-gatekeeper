@@ -16,6 +16,14 @@ every decision is hash-chained for replay.
   all blocked; **50 parallel spends of one token → exactly 1 ALLOW**;
   **2,000 seeded fuzz actions → 0 unapproved ALLOWs**; audit chain verifies
   (2,075 entries).
+- Attack corpus: **260/260 blocked** (13 categories x 20: plain, percent,
+  double-percent, base64, hex, zero-width, spaced, fullwidth, URL-exfil,
+  env-dump, irreversible-no-approval, unknown-verb, token attacks);
+  **benign 120, false positives 0** (`corpus_results.json`).
+- Live loop proof (`python3 live_loop.py`, run on the Sprite): connector key
+  in env NONE; read ALLOW dispatched; injection BLOCK not sent; irreversible
+  HOLD **not sent**; human approval ALLOW exactly once; replay BLOCK not sent;
+  audit chain valid. Only ALLOW ever leaves the gate.
 - Demo loop: `python3 agent.py` — read ALLOW → injection BLOCK →
   irreversible HOLD → approved ALLOW once → replay BLOCK → audit valid.
 
@@ -26,7 +34,7 @@ Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
   served from the Sprite itself (public URL): preset attacks, custom
   payloads, one-time approval + replay, live audit chain.
 - Sprite `snowglobe` (org `noivan`), GitHub connector connected
-  (key stays outside the Sprite), spend limit $1, checkpoint v1.
+  (key stays outside the Sprite), spend limit $1, checkpoint v3.
 - Verified on the Sprite: repo cloned, `python3 tests/test_gate.py` →
   **27/27 passed**, `python3 agent.py` → ALLOW/BLOCK/HOLD/ALLOW-once/
   replay-BLOCK, audit chain valid.
@@ -35,7 +43,7 @@ Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
 1. Open the live demo URL above — attack the gate yourself: 10 preset
    attacks + your own payload, live BLOCK/HOLD/ALLOW verdicts, approval
    replay demo, hash-chained audit entries as you click.
-2. `python3 tests/test_gate.py` — 27 adversarial cases + 2,000-case fuzz +
+2. `python3 live_loop.py && python3 tests/test_gate.py` — 27 adversarial cases + 2,000-case fuzz +
    50-way token race, all as designed.
 3. Read `gate.py` — the deterministic kernel: action-hash-bound one-time
    approval, secret-shape blocking even with approval, hash-chained audit.
