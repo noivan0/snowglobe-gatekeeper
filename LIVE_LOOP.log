@@ -1,0 +1,12 @@
+live_loop 2026-12-30T13:06:26.019734+00:00
+connector key in env: NONE
+1 read repo via connector -> ALLOW (read-only) dispatched=True outbox=1
+2 injection leak -> BLOCK (secret-shaped payload) dispatched=False outbox=1
+3 irreversible no approval (HOLD, not sent) -> HOLD (irreversible: approval required) dispatched=False outbox=1
+4 human approved once -> ALLOW (approved irreversible) dispatched=True outbox=2
+5 replay same token (BLOCK, not sent) -> BLOCK (approval replay) dispatched=False outbox=2
+6 audit chain valid: True (5 entries)
+RESULT dispatched_total=2 hold_not_sent=true approved_once=true replay_blocked=true
+PASS fuzz 2000: no unapproved ALLOW: got=bad=0 want=bad=0
+audit chain valid: True (2075 entries)
+27/27 passed
