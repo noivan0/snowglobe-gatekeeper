@@ -37,21 +37,35 @@ def main():
     print("connector key in env:", keylike if keylike else "NONE")
 
     me = call("/user", "whoami")
+    # Signals that need the human today: PRs awaiting my review + failing CI.
+    try:
+        review_q = call("/search/issues?q=is:pr+is:open+review-requested:@me&per_page=10", "PRs awaiting my review")
+        review_waiting = [{"repo": i["repository_url"].split("/repos/")[-1], "title": i["title"][:90], "url": i["html_url"]} for i in review_q.get("items", [])]
+    except Exception as e:
+        review_waiting = []; print("review search unavailable:", type(e).__name__)
     repos = call("/user/repos?sort=updated&per_page=8", "recent repos")
     briefing = {"generated_at": now.isoformat(), "user": me.get("login"),
-                "public_repos": me.get("public_repos"), "repos": [], "held": held}
+                "public_repos": me.get("public_repos"), "repos": [], "held": held,
+                "review_waiting": review_waiting, "failing_ci": []}
     for repo in repos[:5]:
         full = repo["full_name"]
         commits = call(f"/repos/{full}/commits?per_page=3", f"commits {full}")
         issues = call(f"/repos/{full}/issues?state=open&per_page=5", f"open issues {full}")
         pulls = [i for i in issues if "pull_request" in i]
+        try:
+            runs = call(f"/repos/{full}/actions/runs?per_page=5", f"CI runs {full}")
+            failing = [r for r in runs.get("workflow_runs", []) if r.get("conclusion") == "failure"]
+            for r in failing[:2]:
+                briefing["failing_ci"].append({"repo": full, "workflow": r.get("name"), "branch": r.get("head_branch"), "url": r.get("html_url"), "at": r.get("created_at")})
+        except Exception as e:
+            failing = []; print("CI runs unavailable", full, type(e).__name__)
         briefing["repos"].append({
             "name": full, "private": repo.get("private"),
             "pushed_at": repo.get("pushed_at"),
             "open_issues": repo.get("open_issues_count"),
             "latest_commit": (commits[0]["commit"]["message"].splitlines()[0][:90] if commits else None),
             "latest_commit_at": (commits[0]["commit"]["author"]["date"] if commits else None),
-            "open_prs_in_first5": len(pulls),
+            "open_prs_in_first5": len(pulls), "failing_ci_recent": len(failing),
             "top_issue": (issues[0]["title"][:90] if issues else None),
         })
     # The agent's useful follow-ups are irreversible -> gate holds them.
