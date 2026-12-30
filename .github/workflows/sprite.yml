@@ -1,0 +1,67 @@
+name: Deploy Snowglobe Gatekeeper to Fly Sprite
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+  FLY_NO_PROMPT: "1"
+  ORG: noivan
+  SPRITE: snowglobe
+  REPO_URL: https://github.com/noivan0/snowglobe-gatekeeper.git
+  APP_DIR: /home/sprite/snowglobe-gatekeeper
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install flyctl
+        run: |
+          curl -fsSL https://fly.io/install.sh | sh
+          echo "$HOME/.fly/bin" >> "$GITHUB_PATH"
+
+      - name: Check flyctl version
+        run: fly version
+
+      - name: Create Sprite (idempotent)
+        run: |
+          if ! fly sprites create -o "$ORG" "$SPRITE" --skip-console; then
+            echo "Create failed; checking whether the Sprite already exists..."
+            fly sprites url -o "$ORG" "$SPRITE"
+          fi
+
+      - name: Clone repo and run tests inside Sprite
+        run: |
+          fly sprites exec -o "$ORG" -s "$SPRITE" -- sh -c "
+            set -eu
+            rm -rf '$APP_DIR'
+            git clone --depth 1 '$REPO_URL' '$APP_DIR'
+            cd '$APP_DIR'
+            python3 tests/test_gate.py
+            python3 agent.py
+          "
+
+      - name: Register http service on port 8080
+        run: |
+          fly sprites services register -o "$ORG" -s "$SPRITE" http \
+            --port 8080 --protocol http --restart always \
+            --cwd "$APP_DIR" \
+            -- python3 -m http.server 8080 --bind 0.0.0.0
+
+      - name: Make Sprite URL public
+        run: fly sprites config update -o "$ORG" "$SPRITE" --url-auth public
+
+      - name: Print public URL
+        run: |
+          URL="$(fly sprites url -o "$ORG" "$SPRITE" | grep -Eo 'https://[^[:space:]]+' | head -n 1)"
+          echo "Public URL: $URL"
+          echo "::notice title=Snowglobe Gatekeeper Sprite::$URL"
+          {
+            echo "## Snowglobe Gatekeeper Sprite"
+            echo ""
+            echo "Public URL: $URL"
+          } >> "$GITHUB_STEP_SUMMARY"
