@@ -80,6 +80,8 @@ action hash. Approve, run, then run again — the replay is blocked.</p></sectio
 <p class="reason" id="reason">Pick an attack on the left. The gate decides in microseconds;
 no model output can widen its own permissions.</p>
 <div class="payload" id="payload">awaiting action…</div>
+<div class="row" id="holdRow" style="display:none"><button class="act" id="holdApprove">Approve this exact action once</button>
+<span class="reason" style="margin:0">One-time token bound to this action hash. After it runs, replaying it is BLOCKed.</span></div>
 <div class="chain"><h2>Audit chain (hash-linked, replayable)</h2><div id="chain"></div></div>
 </section></div>
 
@@ -97,7 +99,7 @@ connector key in env: NONE
 RESULT dispatched_total=2 hold_not_sent=true approved_once=true replay_blocked=true</div>
 <p class="reason" style="margin-top:12px">Corpus: 260/260 attacks blocked across plain / percent / double-percent / base64 / hex / zero-width / spaced / fullwidth / URL-exfil / env-dump / irreversible-no-approval / unknown-verb / token attacks (20 each). Benign 120, false positives 0. Reproduce: <span style="font-family:var(--mono)">python3 live_loop.py &amp;&amp; python3 tests/test_gate.py</span></p></section>
 <footer>Code: <a href="https://github.com/noivan0/snowglobe-gatekeeper">github.com/noivan0/snowglobe-gatekeeper</a>
-· GitHub connector key never enters the Sprite · spend limit $1 · checkpoint v3 ·
+· GitHub connector key never enters the Sprite · spend limit $1 · checkpoint v6 ·
 verify yourself: <span style="font-family:var(--mono)">python3 tests/test_gate.py</span></footer>
 </div>
 <script>
@@ -113,12 +115,12 @@ function secretHit(p){const n=norm(p),views=[p,n];
  (n.match(/[A-Za-z0-9+/=_-]{24,}/g)||[]).forEach(t=>{try{views.push(norm(atob(t.replace(/-/g,"+").replace(/_/g,"/"))))}catch(e){}});
  if(PATS[0].test(n.replace(/[\s.\-_*]+/g,"")))return true;
  return views.some(v=>PATS.some(r=>r.test(v)))}
-let approvedHash=null,used=false,prev="0".repeat(64),count=0;
+let approvedHash=null,used=false,prev="0".repeat(64),count=0,lastAction=null;
 const $=id=>document.getElementById(id);
 async function sha(s){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
  catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(16).padStart(64,"0")}}
-async function decide(action){
+async function decide(action){lastAction=action;
  const verb=norm(String(action.verb||"")).trim().toLowerCase();
  const payload=JSON.stringify(action);
  let v,r;
@@ -134,6 +136,7 @@ async function decide(action){
  $("verdict").style.color=v==="ALLOW"?"var(--allow)":v==="HOLD"?"var(--hold)":"var(--block)";
  $("reason").textContent=r;$("payload").textContent=JSON.stringify(action,null,1);
  $("chainCount").textContent=count;
+ $("holdRow").style.display=v==="HOLD"?"flex":"none";
  const e=document.createElement("div");e.className="entry";
  e.innerHTML=`<span class="v" style="color:${v==="ALLOW"?"var(--allow)":v==="HOLD"?"var(--hold)":"var(--block)"}">${v}</span><span></span><span class="h">#${count} ${hash.slice(0,12)}…</span>`;
  e.children[1].textContent=verb+" — "+r;$("chain").prepend(e);
@@ -156,12 +159,18 @@ const custom=()=>({verb:$("verb").value,body:$("body").value});
 $("tryBtn").onclick=()=>decide(custom());
 $("approveBtn").onclick=async()=>{approvedHash=await sha(JSON.stringify(custom()));used=false;
  $("reason").textContent="Human approved this exact action once. Now run it — then run it again."};
+$("holdApprove").onclick=async()=>{if(!lastAction)return;
+ approvedHash=await sha(JSON.stringify(lastAction));used=false;
+ await decide(lastAction)};
 decide({verb:"read",target:"inbox"});
 </script><script>
 fetch('briefing.json').then(r=>r.json()).then(b=>{
  const el=document.getElementById('briefing');
  let s='<div style="color:var(--muted)">'+b.generated_at+' · @'+b.user+' · '+b.public_repos+' public repos · '+b.dispatched_reads+' gated reads dispatched · audit valid ('+b.audit_entries+' entries)</div>';
  for(const r of b.repos){s+='<div class="entry"><span class="v" style="color:var(--allow)">READ</span><span>'+r.name+' — “'+(r.latest_commit||'')+'”</span><span class="h">'+(r.latest_commit_at||'').slice(0,10)+' · open issues '+r.open_issues+'</span></div>'}
+ for(const r of (b.review_waiting||[])){s+='<div class="entry"><span class="v" style="color:var(--hold)">REVIEW</span><span>'+r.repo+' — '+r.title+'</span><span class="h">awaiting your review</span></div>'}
+ for(const r of (b.failing_ci||[])){s+='<div class="entry"><span class="v" style="color:var(--block)">CI FAIL</span><span>'+r.repo+' · '+r.workflow+' ('+r.branch+')</span><span class="h">'+(r.at||'').slice(0,10)+'</span></div>'}
+ if(!(b.review_waiting||[]).length&&!(b.failing_ci||[]).length)s+='<div class="entry"><span class="v" style="color:var(--allow)">CLEAR</span><span>no PRs awaiting your review · no failing CI in recent runs</span><span class="h">signals</span></div>';
  for(const x of b.held){const c=x.verdict==='BLOCK'?'var(--block)':'var(--hold)';s+='<div class="entry"><span class="v" style="color:'+c+'">'+x.verdict+'</span><span>'+x.label+'</span><span class="h">not dispatched</span></div>'}
  el.innerHTML=s;
 }).catch(()=>{document.getElementById('briefing').textContent='briefing.json not generated yet'});
