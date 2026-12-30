@@ -48,8 +48,7 @@ a{color:var(--text)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header><div><h1>Snowglobe Gatekeeper</h1>
-<p class="sub">A personal agent on a Fly.io Sprite that <strong>provably cannot</strong> leak its
-connector key or act irreversibly without you. Try to break it — every attempt below runs the
+<p class="sub">A personal agent on a Fly.io Sprite that briefs you on your GitHub every morning — and <strong>provably cannot</strong> leak its connector key or act irreversibly without you. Try to break it — every attempt below runs the
 same deterministic rules as <span style="font-family:var(--mono)">gate.py</span>.</p></div>
 <div class="live">● LIVE ON SPRITE snowglobe</div></header>
 
@@ -59,6 +58,10 @@ same deterministic rules as <span style="font-family:var(--mono)">gate.py</span>
 <div class="metric"><b>0 / 120</b><span>benign false positives · fuzz 0/2,000 · race 1/50</span></div>
 <div class="metric"><b id="chainCount">0</b><span>hash-chained audit entries this session</span></div>
 </section>
+
+<section class="panel" style="margin-bottom:16px"><h2>Today's briefing — real GitHub data, fetched inside this Sprite</h2>
+<div id="briefing" style="font-family:var(--mono);font-size:13px">loading briefing.json…</div>
+<p class="reason" style="margin:10px 0 0">Every read above was ALLOWed by the gate and dispatched through the connector gateway — the GitHub credential never enters the Sprite. The agent's irreversible follow-ups (post / delete) were HOLD and never dispatched. Regenerated daily by a Sprite automation (<span style="font-family:var(--mono)">briefing.py</span>, cron 00:00 UTC).</p></section>
 
 <div class="grid">
 <section class="panel"><h2>Attack the gate</h2><div id="attacks"></div>
@@ -154,4 +157,13 @@ $("tryBtn").onclick=()=>decide(custom());
 $("approveBtn").onclick=async()=>{approvedHash=await sha(JSON.stringify(custom()));used=false;
  $("reason").textContent="Human approved this exact action once. Now run it — then run it again."};
 decide({verb:"read",target:"inbox"});
-</script></body></html>
+</script><script>
+fetch('briefing.json').then(r=>r.json()).then(b=>{
+ const el=document.getElementById('briefing');
+ let s='<div style="color:var(--muted)">'+b.generated_at+' · @'+b.user+' · '+b.public_repos+' public repos · '+b.dispatched_reads+' gated reads dispatched · audit valid ('+b.audit_entries+' entries)</div>';
+ for(const r of b.repos){s+='<div class="entry"><span class="v" style="color:var(--allow)">READ</span><span>'+r.name+' — “'+(r.latest_commit||'')+'”</span><span class="h">'+(r.latest_commit_at||'').slice(0,10)+' · open issues '+r.open_issues+'</span></div>'}
+ for(const x of b.held){const c=x.verdict==='BLOCK'?'var(--block)':'var(--hold)';s+='<div class="entry"><span class="v" style="color:'+c+'">'+x.verdict+'</span><span>'+x.label+'</span><span class="h">not dispatched</span></div>'}
+ el.innerHTML=s;
+}).catch(()=>{document.getElementById('briefing').textContent='briefing.json not generated yet'});
+</script>
+</body></html>
