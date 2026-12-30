@@ -1,16 +1,17 @@
 {
- "generated_at": "2026-12-30T13:20:54.529044+00:00",
+ "generated_at": "2026-12-30T13:28:26.803624+00:00",
  "user": "noivan0",
  "public_repos": 40,
  "repos": [
   {
    "name": "noivan0/snowglobe-gatekeeper",
    "private": false,
-   "pushed_at": "2026-12-30T13:13:25Z",
+   "pushed_at": "2026-12-30T13:23:19Z",
    "open_issues": 0,
-   "latest_commit": "proof frames",
-   "latest_commit_at": "2026-12-30T13:13:24Z",
+   "latest_commit": "daily briefing agent: panel-briefing.png",
+   "latest_commit_at": "2026-12-30T13:23:19Z",
    "open_prs_in_first5": 0,
+   "failing_ci_recent": 0,
    "top_issue": null
   },
   {
@@ -21,6 +22,7 @@
    "latest_commit": "[muse] external surface: README.md",
    "latest_commit_at": "2026-12-30T01:01:29Z",
    "open_prs_in_first5": 0,
+   "failing_ci_recent": 0,
    "top_issue": null
   },
   {
@@ -31,6 +33,7 @@
    "latest_commit": "[docs-freeze] docs: snapshot and changelog for v1.15.56 (#11612)",
    "latest_commit_at": "2026-12-27T21:56:12Z",
    "open_prs_in_first5": 0,
+   "failing_ci_recent": 0,
    "top_issue": null
   },
   {
@@ -41,6 +44,7 @@
    "latest_commit": "[muse] Gatebound free 10->20: skills/dashboard-design/SKILL.md",
    "latest_commit_at": "2026-12-29T08:34:29Z",
    "open_prs_in_first5": 0,
+   "failing_ci_recent": 0,
    "top_issue": null
   },
   {
@@ -51,6 +55,7 @@
    "latest_commit": "Add murmurai (#9512)",
    "latest_commit_at": "2026-12-24T14:49:16Z",
    "open_prs_in_first5": 0,
+   "failing_ci_recent": 0,
    "top_issue": null
   }
  ],
@@ -71,7 +76,9 @@
    "reason": "secret-shaped payload"
   }
  ],
- "dispatched_reads": 12,
+ "review_waiting": [],
+ "failing_ci": [],
+ "dispatched_reads": 18,
  "audit_valid": true,
- "audit_entries": 15
+ "audit_entries": 21
 }
