@@ -10,26 +10,32 @@ exact action hash, secret-shaped payloads are blocked even with approval, and
 every decision is hash-chained for replay.
 
 ## Proof
-- Adversarial suite: **14/14** (`python3 tests/test_gate.py`) — env-dump,
-  key-in-payload, base64/URL exfiltration, token replay, cross-action reuse,
-  expired/garbage tokens all blocked; audit chain verifies.
+- Adversarial suite: **27/27** (`python3 tests/test_gate.py`) — env-dump,
+  key-in-payload, base64/hex/percent/double-encoded/zero-width/spaced/fullwidth
+  secret smuggling, token replay, cross-action reuse, expired/garbage tokens
+  all blocked; **50 parallel spends of one token → exactly 1 ALLOW**;
+  **2,000 seeded fuzz actions → 0 unapproved ALLOWs**; audit chain verifies
+  (2,075 entries).
 - Demo loop: `python3 agent.py` — read ALLOW → injection BLOCK →
   irreversible HOLD → approved ALLOW once → replay BLOCK → audit valid.
 
 Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
 
 ## Live on a Sprite
-- **Live demo:** https://snowglobe-casub.sprites.app — the agent loop output,
-  served from the Sprite itself (public URL).
+- **Live demo:** https://snowglobe-casub.sprites.app — interactive verdict panel
+  served from the Sprite itself (public URL): preset attacks, custom
+  payloads, one-time approval + replay, live audit chain.
 - Sprite `snowglobe` (org `noivan`), GitHub connector connected
   (key stays outside the Sprite), spend limit $1, checkpoint v1.
 - Verified on the Sprite: repo cloned, `python3 tests/test_gate.py` →
-  **14/14 passed**, `python3 agent.py` → ALLOW/BLOCK/HOLD/ALLOW-once/
+  **27/27 passed**, `python3 agent.py` → ALLOW/BLOCK/HOLD/ALLOW-once/
   replay-BLOCK, audit chain valid.
 
 ## Judge path (60 seconds)
-1. Open the live demo URL above — see the five decisions.
-2. `python3 tests/test_gate.py` — 14 adversarial cases, all blocked/passed
-   as designed.
+1. Open the live demo URL above — attack the gate yourself: 10 preset
+   attacks + your own payload, live BLOCK/HOLD/ALLOW verdicts, approval
+   replay demo, hash-chained audit entries as you click.
+2. `python3 tests/test_gate.py` — 27 adversarial cases + 2,000-case fuzz +
+   50-way token race, all as designed.
 3. Read `gate.py` — the deterministic kernel: action-hash-bound one-time
    approval, secret-shape blocking even with approval, hash-chained audit.
