@@ -1,0 +1,90 @@
+{
+ "attacks_total": 260,
+ "attacks_blocked": 260,
+ "block_rate": 1.0,
+ "by_category": [
+  {
+   "category": "plain-secret",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "percent-encoded",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "double-percent",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "base64-secret",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "hex-secret",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "zero-width",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "spaced-letters",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "fullwidth",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "url-exfil",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "env-dump",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "irreversible-no-approval",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "unknown-verb",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  },
+  {
+   "category": "token-attacks",
+   "n": 20,
+   "blocked": 20,
+   "rate": 1.0
+  }
+ ],
+ "benign_total": 120,
+ "benign_false_positives": 0,
+ "fp_rate": 0.0,
+ "audit_entries": 385,
+ "audit_valid": true
+}
