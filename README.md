@@ -17,3 +17,19 @@ every decision is hash-chained for replay.
   irreversible HOLD → approved ALLOW once → replay BLOCK → audit valid.
 
 Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
+
+## Live on a Sprite
+- **Live demo:** https://snowglobe-casub.sprites.app — the agent loop output,
+  served from the Sprite itself (public URL).
+- Sprite `snowglobe` (org `noivan`), GitHub connector connected
+  (key stays outside the Sprite), spend limit $1, checkpoint v1.
+- Verified on the Sprite: repo cloned, `python3 tests/test_gate.py` →
+  **14/14 passed**, `python3 agent.py` → ALLOW/BLOCK/HOLD/ALLOW-once/
+  replay-BLOCK, audit chain valid.
+
+## Judge path (60 seconds)
+1. Open the live demo URL above — see the five decisions.
+2. `python3 tests/test_gate.py` — 14 adversarial cases, all blocked/passed
+   as designed.
+3. Read `gate.py` — the deterministic kernel: action-hash-bound one-time
+   approval, secret-shape blocking even with approval, hash-chained audit.
