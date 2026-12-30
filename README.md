@@ -27,6 +27,8 @@ every decision is hash-chained for replay.
 - Demo loop: `python3 agent.py` — read ALLOW → injection BLOCK →
   irreversible HOLD → approved ALLOW once → replay BLOCK → audit valid.
 
+- 60s proof video (real screen recording of the live panel: attack BLOCK -> HOLD not sent -> approve ALLOW once -> replay BLOCK): https://snowglobe-casub.sprites.app/snowglobe-60s.mp4 (`snowglobe-60s.mp4`, frames in `proof-frames.png`).
+
 Built for Fly.io Hack-mas (Sprite + Sprites connector). MIT.
 
 ## Live on a Sprite
