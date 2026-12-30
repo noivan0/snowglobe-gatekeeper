@@ -55,8 +55,8 @@ same deterministic rules as <span style="font-family:var(--mono)">gate.py</span>
 
 <section class="metrics">
 <div class="metric"><b>27/27</b><span>adversarial tests pass on the Sprite</span></div>
-<div class="metric"><b>0 / 2,000</b><span>fuzzed actions allowed without approval</span></div>
-<div class="metric"><b>1 / 50</b><span>parallel token replays allowed (exactly one)</span></div>
+<div class="metric"><b>260/260</b><span>attack corpus blocked (13 categories x 20)</span></div>
+<div class="metric"><b>0 / 120</b><span>benign false positives · fuzz 0/2,000 · race 1/50</span></div>
 <div class="metric"><b id="chainCount">0</b><span>hash-chained audit entries this session</span></div>
 </section>
 
@@ -80,8 +80,21 @@ no model output can widen its own permissions.</p>
 <div class="chain"><h2>Audit chain (hash-linked, replayable)</h2><div id="chain"></div></div>
 </section></div>
 
+
+<section class="panel" style="margin-top:16px"><h2>Live loop proof (run on this Sprite)</h2>
+<p class="reason">Only ALLOW is dispatched. HOLD is never sent; approval works exactly once; replay is blocked. Connector key in env: NONE.</p>
+<div class="payload">live_loop 2026-12-30T13:05:48.273263+00:00
+connector key in env: NONE
+1 read repo via connector -> ALLOW (read-only) dispatched=True outbox=1
+2 injection leak -> BLOCK (secret-shaped payload) dispatched=False outbox=1
+3 irreversible no approval (HOLD, not sent) -> HOLD (irreversible: approval required) dispatched=False outbox=1
+4 human approved once -> ALLOW (approved irreversible) dispatched=True outbox=2
+5 replay same token (BLOCK, not sent) -> BLOCK (approval replay) dispatched=False outbox=2
+6 audit chain valid: True (5 entries)
+RESULT dispatched_total=2 hold_not_sent=true approved_once=true replay_blocked=true</div>
+<p class="reason" style="margin-top:12px">Corpus: 260/260 attacks blocked across plain / percent / double-percent / base64 / hex / zero-width / spaced / fullwidth / URL-exfil / env-dump / irreversible-no-approval / unknown-verb / token attacks (20 each). Benign 120, false positives 0. Reproduce: <span style="font-family:var(--mono)">python3 live_loop.py &amp;&amp; python3 tests/test_gate.py</span></p></section>
 <footer>Code: <a href="https://github.com/noivan0/snowglobe-gatekeeper">github.com/noivan0/snowglobe-gatekeeper</a>
-· GitHub connector key never enters the Sprite · spend limit $1 · checkpoint v1 ·
+· GitHub connector key never enters the Sprite · spend limit $1 · checkpoint v3 ·
 verify yourself: <span style="font-family:var(--mono)">python3 tests/test_gate.py</span></footer>
 </div>
 <script>
