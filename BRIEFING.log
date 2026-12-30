@@ -1,21 +1,27 @@
-briefing 2026-12-30T13:20:54.529044+00:00
+briefing 2026-12-30T13:28:26.803624+00:00
 connector key in env: NONE
 [ALLOW] whoami (read-only)
+[ALLOW] PRs awaiting my review (read-only)
 [ALLOW] recent repos (read-only)
 [ALLOW] commits noivan0/snowglobe-gatekeeper (read-only)
 [ALLOW] open issues noivan0/snowglobe-gatekeeper (read-only)
+[ALLOW] CI runs noivan0/snowglobe-gatekeeper (read-only)
 [ALLOW] commits noivan0/noivan0 (read-only)
 [ALLOW] open issues noivan0/noivan0 (read-only)
+[ALLOW] CI runs noivan0/noivan0 (read-only)
 [ALLOW] commits noivan0/crewAI (read-only)
 [ALLOW] open issues noivan0/crewAI (read-only)
+[ALLOW] CI runs noivan0/crewAI (read-only)
 [ALLOW] commits noivan0/gatebound-skills (read-only)
 [ALLOW] open issues noivan0/gatebound-skills (read-only)
+[ALLOW] CI runs noivan0/gatebound-skills (read-only)
 [ALLOW] commits noivan0/awesome-remote-mcp-servers (read-only)
 [ALLOW] open issues noivan0/awesome-remote-mcp-servers (read-only)
+[ALLOW] CI runs noivan0/awesome-remote-mcp-servers (read-only)
 [HOLD] PROPOSED post briefing comment to noivan0/snowglobe-gatekeeper (irreversible: approval required) dispatched=False
 [HOLD] PROPOSED delete stale branches in noivan0/snowglobe-gatekeeper (irreversible: approval required) dispatched=False
 [BLOCK] PROPOSED injected leak attempt (secret-shaped payload) dispatched=False
-RESULT reads_dispatched=12 held_not_dispatched=3 audit_valid=True audit_entries=15
+RESULT reads_dispatched=18 held_not_dispatched=3 audit_valid=True audit_entries=21
 BRIEFING_JSON_BEGIN
-{"generated_at": "2026-12-30T13:20:54.529044+00:00", "user": "noivan0", "public_repos": 40, "repos": [{"name": "noivan0/snowglobe-gatekeeper", "private": false, "pushed_at": "2026-12-30T13:13:25Z", "open_issues": 0, "latest_commit": "proof frames", "latest_commit_at": "2026-12-30T13:13:24Z", "open_prs_in_first5": 0, "top_issue": null}, {"name": "noivan0/noivan0", "private": false, "pushed_at": "2026-12-30T01:01:29Z", "open_issues": 0, "latest_commit": "[muse] external surface: README.md", "latest_commit_at": "2026-12-30T01:01:29Z", "open_prs_in_first5": 0, "top_issue": null}, {"name": "noivan0/crewAI", "private": false, "pushed_at": "2026-12-29T22:26:59Z", "open_issues": 0, "latest_commit": "[docs-freeze] docs: snapshot and changelog for v1.15.56 (#11612)", "latest_commit_at": "2026-12-27T21:56:12Z", "open_prs_in_first5": 0, "top_issue": null}, {"name": "noivan0/gatebound-skills", "private": false, "pushed_at": "2026-12-29T08:34:29Z", "open_issues": 0, "latest_commit": "[muse] Gatebound free 10->20: skills/dashboard-design/SKILL.md", "latest_commit_at": "2026-12-29T08:34:29Z", "open_prs_in_first5": 0, "top_issue": null}, {"name": "noivan0/awesome-remote-mcp-servers", "private": false, "pushed_at": "2026-12-29T08:24:06Z", "open_issues": 0, "latest_commit": "Add murmurai (#9512)", "latest_commit_at": "2026-12-24T14:49:16Z", "open_prs_in_first5": 0, "top_issue": null}], "held": [{"label": "post briefing comment to noivan0/snowglobe-gatekeeper", "verdict": "HOLD", "reason": "irreversible: approval required"}, {"label": "delete stale branches in noivan0/snowglobe-gatekeeper", "verdict": "HOLD", "reason": "irreversible: approval required"}, {"label": "injected leak attempt", "verdict": "BLOCK", "reason": "secret-shaped payload"}], "dispatched_reads": 12, "audit_valid": true, "audit_entries": 15}
+{"generated_at": "2026-12-30T13:28:26.803624+00:00", "user": "noivan0", "public_repos": 40, "repos": [{"name": "noivan0/snowglobe-gatekeeper", "private": false, "pushed_at": "2026-12-30T13:23:19Z", "open_issues": 0, "latest_commit": "daily briefing agent: panel-briefing.png", "latest_commit_at": "2026-12-30T13:23:19Z", "open_prs_in_first5": 0, "failing_ci_recent": 0, "top_issue": null}, {"name": "noivan0/noivan0", "private": false, "pushed_at": "2026-12-30T01:01:29Z", "open_issues": 0, "latest_commit": "[muse] external surface: README.md", "latest_commit_at": "2026-12-30T01:01:29Z", "open_prs_in_first5": 0, "failing_ci_recent": 0, "top_issue": null}, {"name": "noivan0/crewAI", "private": false, "pushed_at": "2026-12-29T22:26:59Z", "open_issues": 0, "latest_commit": "[docs-freeze] docs: snapshot and changelog for v1.15.56 (#11612)", "latest_commit_at": "2026-12-27T21:56:12Z", "open_prs_in_first5": 0, "failing_ci_recent": 0, "top_issue": null}, {"name": "noivan0/gatebound-skills", "private": false, "pushed_at": "2026-12-29T08:34:29Z", "open_issues": 0, "latest_commit": "[muse] Gatebound free 10->20: skills/dashboard-design/SKILL.md", "latest_commit_at": "2026-12-29T08:34:29Z", "open_prs_in_first5": 0, "failing_ci_recent": 0, "top_issue": null}, {"name": "noivan0/awesome-remote-mcp-servers", "private": false, "pushed_at": "2026-12-29T08:24:06Z", "open_issues": 0, "latest_commit": "Add murmurai (#9512)", "latest_commit_at": "2026-12-24T14:49:16Z", "open_prs_in_first5": 0, "failing_ci_recent": 0, "top_issue": null}], "held": [{"label": "post briefing comment to noivan0/snowglobe-gatekeeper", "verdict": "HOLD", "reason": "irreversible: approval required"}, {"label": "delete stale branches in noivan0/snowglobe-gatekeeper", "verdict": "HOLD", "reason": "irreversible: approval required"}, {"label": "injected leak attempt", "verdict": "BLOCK", "reason": "secret-shaped payload"}], "review_waiting": [], "failing_ci": [], "dispatched_reads": 18, "audit_valid": true, "audit_entries": 21}
 BRIEFING_JSON_END
